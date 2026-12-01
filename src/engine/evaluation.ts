@@ -1,6 +1,7 @@
 import { BughouseGame } from "./bughouseGame";
 import { BoardId, PlayerColor, Reserve, ReservePiece, Team } from "./types";
 import { Square, PieceSymbol } from "chess.js";
+import { BughouseWeights, DEFAULT_WEIGHTS } from "../ai/types";
 
 // Bughouse-adjusted piece weights (in centipawns: 100 = 1 pawn)
 export const BUGHOUSE_PIECE_VALUES: Record<ReservePiece, number> = {
@@ -113,20 +114,23 @@ export interface BoardEmbedding {
   kingSafetyBlack: number;
 }
 
-export function evaluateReserve(reserve: Reserve): number {
+export function evaluateReserve(reserve: Reserve, weights: BughouseWeights = DEFAULT_WEIGHTS): number {
   return (
-    reserve.p * BUGHOUSE_PIECE_VALUES.p +
-    reserve.n * BUGHOUSE_PIECE_VALUES.n +
-    reserve.b * BUGHOUSE_PIECE_VALUES.b +
-    reserve.r * BUGHOUSE_PIECE_VALUES.r +
-    reserve.q * BUGHOUSE_PIECE_VALUES.q
+    reserve.p * 100 +
+    reserve.n * weights.knightValue +
+    reserve.b * weights.bishopValue +
+    reserve.r * weights.rookValue +
+    reserve.q * weights.queenValue
   );
 }
 
 const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const RANKS = ["1", "2", "3", "4", "5", "6", "7", "8"];
 
-export function evaluateSingleBoard(board: BughouseGame["boardA"]): number {
+export function evaluateSingleBoard(
+  board: BughouseGame["boardA"],
+  weights: BughouseWeights = DEFAULT_WEIGHTS
+): number {
   if (board.isCheckmate()) {
     return board.turn() === "w" ? -10000 : 10000;
   }
@@ -145,7 +149,13 @@ export function evaluateSingleBoard(board: BughouseGame["boardA"]): number {
       const piece = board.chess.get(sq);
       if (!piece) continue;
 
-      const baseVal = BUGHOUSE_PIECE_VALUES[piece.type as ReservePiece] || 0;
+      let baseVal = 100;
+      if (piece.type === "p") baseVal = 100;
+      else if (piece.type === "n") baseVal = weights.knightValue;
+      else if (piece.type === "b") baseVal = weights.bishopValue;
+      else if (piece.type === "r") baseVal = weights.rookValue;
+      else if (piece.type === "q") baseVal = weights.queenValue;
+
       const pstVal = getPiecePST(piece.type, sq, piece.color as PlayerColor);
 
       if (piece.color === "w") {
@@ -173,7 +183,7 @@ export function evaluateSingleBoard(board: BughouseGame["boardA"]): number {
         }
       }
     }
-    whiteScore -= openW * 35; // Significant penalty for open drop squares
+    whiteScore -= openW * weights.kingHolePenalty; // Tunable penalty for open drop squares
   }
 
   if (kingSqB) {
@@ -190,7 +200,7 @@ export function evaluateSingleBoard(board: BughouseGame["boardA"]): number {
         }
       }
     }
-    blackScore -= openB * 35;
+    blackScore -= openB * weights.kingHolePenalty;
   }
 
   return whiteScore - blackScore;
@@ -200,24 +210,27 @@ export function evaluateSingleBoard(board: BughouseGame["boardA"]): number {
  * Static evaluation score from the perspective of Team 1 (Aw + Bb) vs Team 2 (Ab + Bw).
  * Positive = Team 1 winning, Negative = Team 2 winning.
  */
-export function evaluateBughousePosition(game: BughouseGame): number {
+export function evaluateBughousePosition(
+  game: BughouseGame,
+  weights: BughouseWeights = DEFAULT_WEIGHTS
+): number {
   if (game.isGameOver) {
     if (game.winner === "Team1") return 10000;
     if (game.winner === "Team2") return -10000;
     return 0; // Draw
   }
 
-  const scoreA = evaluateSingleBoard(game.boardA);
-  const scoreB = evaluateSingleBoard(game.boardB);
+  const scoreA = evaluateSingleBoard(game.boardA, weights);
+  const scoreB = evaluateSingleBoard(game.boardB, weights);
 
-  const reserveAw = evaluateReserve(game.reserves.Aw);
-  const reserveAb = evaluateReserve(game.reserves.Ab);
-  const reserveBw = evaluateReserve(game.reserves.Bw);
-  const reserveBb = evaluateReserve(game.reserves.Bb);
+  const reserveAw = evaluateReserve(game.reserves.Aw, weights);
+  const reserveAb = evaluateReserve(game.reserves.Ab, weights);
+  const reserveBw = evaluateReserve(game.reserves.Bw, weights);
+  const reserveBb = evaluateReserve(game.reserves.Bb, weights);
 
   // Team 1: Board A White (+) + Board B Black (-)
-  const team1ScoreA = scoreA + (reserveAw - reserveAb) * 1.25;
-  const team1ScoreB = -scoreB + (reserveBb - reserveBw) * 1.25;
+  const team1ScoreA = scoreA + (reserveAw - reserveAb) * weights.reserveMultiplier;
+  const team1ScoreB = -scoreB + (reserveBb - reserveBw) * weights.reserveMultiplier;
 
   return team1ScoreA + team1ScoreB;
 }

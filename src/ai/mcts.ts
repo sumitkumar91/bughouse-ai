@@ -4,7 +4,15 @@ import { evaluateBughousePosition } from "../engine/evaluation";
 import { calculateMovePriors } from "./priors";
 import { applyStochasticPartnerEvents } from "./partnerModel";
 import { selectHeuristicMove, selectRandomMove } from "./rolloutPolicies";
-import { CandidateMoveInfo, DEFAULT_MCTS_CONFIG, MCTSConfig, MCTSResult, MCTSTreeNodeData } from "./types";
+import {
+  BughouseWeights,
+  CandidateMoveInfo,
+  DEFAULT_MCTS_CONFIG,
+  DEFAULT_WEIGHTS,
+  MCTSConfig,
+  MCTSResult,
+  MCTSTreeNodeData
+} from "./types";
 
 /**
  * Sigmoid function converting centipawns to [0, 1] win probability
@@ -95,9 +103,15 @@ export class MCTSNode {
 
 export class BughouseMCTS {
   private config: MCTSConfig;
+  public weights: BughouseWeights;
 
   constructor(config: Partial<MCTSConfig> = {}) {
     this.config = { ...DEFAULT_MCTS_CONFIG, ...config };
+    this.weights = {
+      ...DEFAULT_WEIGHTS,
+      ...(this.config.weights || {}),
+      cParam: this.config.weights?.cParam ?? this.config.cParam ?? DEFAULT_WEIGHTS.cParam,
+    };
   }
 
   public getRootTeam(boardId: BoardId, color: PlayerColor): Team {
@@ -140,7 +154,7 @@ export class BughouseMCTS {
 
       // 1. SELECTION (traverse tree using adversarial PUCT)
       while (!node.isTerminal() && node.isExpanded()) {
-        node = node.selectBestChild(this.config.cParam, rootTeam);
+        node = node.selectBestChild(this.weights.cParam, rootTeam);
         depth++;
       }
 
@@ -152,7 +166,7 @@ export class BughouseMCTS {
       if (!node.isTerminal() && node.visits > 0 && !node.isExpanded()) {
         this.expandNode(node);
         if (node.children.length > 0) {
-          node = node.selectBestChild(this.config.cParam, rootTeam);
+          node = node.selectBestChild(this.weights.cParam, rootTeam);
           depth++;
         }
       }
@@ -213,11 +227,11 @@ export class BughouseMCTS {
     };
 
     // Serialize tree snapshot up to depth 3 for the interactive visualizer
-    const treeSnapshot = serializeMCTSTree(root, 0, 3, 5, rootTeam, this.config.cParam, principalVariation);
+    const treeSnapshot = serializeMCTSTree(root, 0, 3, 5, rootTeam, this.weights.cParam, principalVariation);
 
     // Compute consistent Team 1 perspective win probability and static centipawn evaluation
     const team1RootWinRate = root.visits > 0 ? root.totalRewardTeam1 / root.visits : 0.5;
-    const evalCentipawns = evaluateBughousePosition(game);
+    const evalCentipawns = evaluateBughousePosition(game, this.weights);
 
     return {
       bestMove: best.move,
@@ -245,7 +259,7 @@ export class BughouseMCTS {
     if (legalMoves.length === 0) return;
 
     const board = node.activeBoardId === "A" ? node.game.boardA : node.game.boardB;
-    const priorsMap = calculateMovePriors(board, legalMoves);
+    const priorsMap = calculateMovePriors(board, legalMoves, this.weights);
 
     for (const move of legalMoves) {
       const nextGame = node.game.clone();
@@ -301,7 +315,7 @@ export class BughouseMCTS {
     }
 
     // High-precision Positional Evaluation (PST + Material + King Drop Safety)
-    const evalScore = evaluateBughousePosition(simGame);
+    const evalScore = evaluateBughousePosition(simGame, this.weights);
     return sigmoidEval(evalScore);
   }
 }

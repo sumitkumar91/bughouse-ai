@@ -1,0 +1,61 @@
+{
+  "generation": 2,
+  "updatedAt": "2026-11-26T08:23:16.079Z",
+  "weights": {
+    "cParam": 1.264,
+    "knightValue": 350,
+    "bishopValue": 330,
+    "rookValue": 500,
+    "queenValue": 950,
+    "reserveMultiplier": 1.25,
+    "kingHolePenalty": 35,
+    "centerBonus": 4.5,
+    "spiteCheckWeight": 0.005
+  },
+  "history": [
+    {
+      "generation": 1,
+      "timestamp": "2026-11-26T08:23:06.144Z",
+      "mutatedParam": "cParam",
+      "oldValue": 1.414,
+      "newValue": 1.264,
+      "championWins": 0,
+      "challengerWins": 1,
+      "draws": 1,
+      "accepted": true,
+      "weights": {
+        "cParam": 1.264,
+        "knightValue": 350,
+        "bishopValue": 330,
+        "rookValue": 500,
+        "queenValue": 950,
+        "reserveMultiplier": 1.25,
+        "kingHolePenalty": 35,
+        "centerBonus": 4.5,
+        "spiteCheckWeight": 0.005
+      }
+    },
+    {
+      "generation": 2,
+      "timestamp": "2026-11-26T08:23:16.079Z",
+      "mutatedParam": "knightValue",
+      "oldValue": 350,
+      "newValue": 330,
+      "championWins": 1,
+      "challengerWins": 1,
+      "draws": 0,
+      "accepted": false,
+      "weights": {
+        "cParam": 1.264,
+        "knightValue": 350,
+        "bishopValue": 330,
+        "rookValue": 500,
+        "queenValue": 950,
+        "reserveMultiplier": 1.25,
+        "kingHolePenalty": 35,
+        "centerBonus": 4.5,
+        "spiteCheckWeight": 0.005
+      }
+    }
+  ]
+}

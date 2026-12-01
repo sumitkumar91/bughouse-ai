@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { BughouseGame } from "@/engine/bughouseGame";
 import { BughouseMCTS } from "@/ai/mcts";
 import { BoardId, BughouseMove, ReservePiece } from "@/engine/types";
@@ -20,6 +21,7 @@ import {
   History,
   Sun,
   Moon,
+  BookOpen,
 } from "lucide-react";
 
 export default function BughouseApp() {
@@ -263,8 +265,16 @@ export default function BughouseApp() {
             </span>
           )}
 
-          {/* Quick buttons on mobile: Theme & Reset */}
+          {/* Quick buttons on mobile: About, Theme & Reset */}
           <div className="flex sm:hidden items-center gap-1">
+            <Link
+              href="/about"
+              className="flex items-center gap-1 px-1.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[10px] font-semibold shadow-xs"
+              title="About this Project"
+            >
+              <BookOpen className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+              <span>About</span>
+            </Link>
             <button
               onClick={toggleTheme}
               className="p-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer shadow-xs"
@@ -354,8 +364,17 @@ export default function BughouseApp() {
           )}
         </div>
 
-        {/* Desktop-only Right Action Buttons: Theme Switcher & New Game */}
+        {/* Desktop-only Right Action Buttons: About, Theme Switcher & New Game */}
         <div className="hidden sm:flex items-center gap-1.5 text-xs">
+          <Link
+            href="/about"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold border border-slate-200 dark:border-slate-700 transition-colors shadow-xs"
+            title="About Bughouse AI"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+            <span>About</span>
+          </Link>
+
           <button
             onClick={toggleTheme}
             className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer shadow-xs"

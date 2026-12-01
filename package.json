@@ -6,7 +6,8 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "benchmark": "tsx src/scripts/benchmark.ts"
+    "benchmark": "tsx src/scripts/benchmark.ts",
+    "learn": "tsx src/scripts/learn.ts"
   },
   "dependencies": {
     "@types/node": "^26.6.6",

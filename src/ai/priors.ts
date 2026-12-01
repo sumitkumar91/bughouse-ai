@@ -2,6 +2,7 @@ import { BughouseMove, PlayerColor, ReservePiece } from "../engine/types";
 import { SingleBoard } from "../engine/singleBoard";
 import { BUGHOUSE_PIECE_VALUES } from "../engine/evaluation";
 import { Square } from "chess.js";
+import { BughouseWeights, DEFAULT_WEIGHTS } from "./types";
 
 const GOOD_OPENING_MOVES = new Set([
   // White central & development
@@ -26,7 +27,8 @@ const BAD_EDGE_MOVES = new Set([
  */
 export function calculateMovePriors(
   board: SingleBoard,
-  legalMoves: BughouseMove[]
+  legalMoves: BughouseMove[],
+  configWeights: BughouseWeights = DEFAULT_WEIGHTS
 ): Map<BughouseMove, number> {
   const priors = new Map<BughouseMove, number>();
   if (legalMoves.length === 0) return priors;
@@ -62,7 +64,7 @@ export function calculateMovePriors(
 
       // 3. Sound Opening Development
       if (GOOD_OPENING_MOVES.has(san)) {
-        weight += 4.5;
+        weight += configWeights.centerBonus;
       } else if (BAD_EDGE_MOVES.has(san)) {
         weight *= 0.05; // Heavily suppress edge moves like h3/a3/Nh3
       }
@@ -107,7 +109,7 @@ export function calculateMovePriors(
         if (isAttackedByEnemy && !isDefendedByFriendly) {
           if (piece === "q" || piece === "r" || piece === "n" || piece === "b") {
             // Heavily suppress hanging pieces so MCTS will never throw away pieces for spite checks
-            weight = 0.005;
+            weight = configWeights.spiteCheckWeight;
           } else {
             // Pawn drop on attacked undefended square
             weight = isCheck ? 0.15 : 0.05;
