@@ -5,7 +5,7 @@
 # Bughouse AI (CSE 352: Artificial Intelligence)
 
 Built by **Sumit Kumar** at Stony Brook University (Fall 2026).  
-**Play Online:** [bughouse.sumitk.me](https://bughouse.sumitk.me) · **About & Architecture:** [bughouse.sumitk.me/about](https://bughouse.sumitk.me/about)
+**Play Online:** [bughouse.sumitk.me](https://bughouse.sumitk.me) · **About & Architecture:** [bughouse.sumitk.me/about](https://bughouse.sumitk.me/about) · **Presentation Video:** [YouTube](https://youtu.be/ReAFX-UJ3Qw)
 
 Standard chess engines rely on deep Alpha-Beta search. This project is a real-time solver for **Bughouse Chess**, a four-player, two-board variant where captured pieces recycle onto your teammate's board, which causes traditional search trees to explode almost immediately.
 

@@ -129,6 +129,34 @@ export default function AboutPage() {
             in Bughouse Chess, captured pieces recycle across two simultaneous boards, causing
             traditional search trees to blow up immediately.
           </p>
+
+          {/* Class Presentation Video */}
+          <div className="pt-2">
+            <div className="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl p-2 sm:p-3 shadow-xs space-y-2">
+              <div className="aspect-video w-full overflow-hidden rounded-lg bg-black">
+                <iframe
+                  className="w-full h-full"
+                  src="https://www.youtube.com/embed/ReAFX-UJ3Qw"
+                  title="Bughouse AI | CSE 352 Final Project Presentation"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                />
+              </div>
+              <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400">
+                <span>CSE 352 Final Project Presentation (Stony Brook University)</span>
+                <a
+                  href="https://youtu.be/ReAFX-UJ3Qw"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 hover:underline font-medium"
+                >
+                  <span>Watch on YouTube</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* Section 1: What is Bughouse & Complexity */}
